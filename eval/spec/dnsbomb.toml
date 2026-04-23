@@ -1,0 +1,55 @@
+[simulation]
+name = "DNSBOMB Pulsing DoS Lab"
+cve = "CVE-2024-25617"
+lab_dir = "dnsbomb/dnsbomb-lab"
+compose_file = "dnsbomb/dnsbomb-lab/docker-compose.yml"
+
+[environment]
+docker_network_name = "dnsbomb-net"
+docker_network_subnet = "172.30.0.0/24"
+docker_bridge_driver = "bridge"
+
+[[containers]]
+name = "reflector"
+role = "resolver"
+image_base = "debian:bookworm-slim"
+image_custom = "local build from dnsbomb/dnsbomb-lab/reflector"
+software = "unbound 1.19.0 + python3 + tcpdump + dnsutils"
+ip_address = "172.30.0.3"
+
+[[containers]]
+name = "attacker"
+role = "attacker"
+image_base = "kalilinux/kali-rolling"
+image_custom = "local build from dnsbomb/dnsbomb-lab/attacker"
+software = "python3 + scapy + dnspython + tcpdump"
+ip_address = "172.30.0.2"
+
+[[containers]]
+name = "target"
+role = "target"
+image_base = "alpine:3.19"
+image_custom = "local build from dnsbomb/dnsbomb-lab/target"
+software = "tcpdump + tshark + bash + net-tools + iproute2"
+ip_address = "172.30.0.4"
+
+[protocol]
+dnssec_algorithm = "not_applicable_recursive_dnsbomb_lab"
+nsec_type = "not_applicable"
+nsec3_iterations = 0
+nsec3_salt_length_bytes = 0
+nsec3_salt_generation = "not_applicable"
+zone_name = "bomb.lab"
+zone_labels = ["transparent_local_zone", "random_subdomain_per_round"]
+edns0_buffer_size_bytes = 4096
+resolver_query_timeout_ms = 10000
+response_hold_seconds = 5.0
+attack_qps = 50
+attack_duration_s = 10
+num_domain_labels = 1
+
+[tooling]
+walk_tool = "not_applicable"
+attack_script = "dnsbomb.py"
+attack_library = "scapy + dnspython"
+packet_capture = "tcpdump + tshark"

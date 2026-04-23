@@ -1,0 +1,47 @@
+[simulation]
+name = "NSEC Zone Walking Lab"
+cve = "N/A"
+lab_dir = "zone-walk"
+compose_file = "zone-walk/docker-compose.yml"
+
+[environment]
+docker_network_name = "labnet"
+docker_network_subnet = "172.28.0.0/24"
+docker_bridge_driver = "bridge"
+
+[[containers]]
+name = "malicious-ns"
+role = "authoritative_ns"
+image_base = "debian:bookworm-slim"
+image_custom = "local build from zone-walk/malicious-ns"
+software = "nsd + bind9-utils + dnsutils"
+ip_address = "172.28.0.53"
+
+[[containers]]
+name = "attacker"
+role = "attacker"
+image_base = "debian:bookworm-slim"
+image_custom = "local build from zone-walk/attacker"
+software = "ldnsutils + dnsutils + iputils-ping"
+ip_address = "172.28.0.99"
+
+[protocol]
+dnssec_algorithm = "RSASHA256"
+nsec_type = "NSEC"
+nsec3_iterations = 0
+nsec3_salt_length_bytes = 0
+nsec3_salt_generation = "not_applicable_nsec_lab"
+zone_name = "attack.er"
+zone_labels = ["ns1", "www", "api", "db", "vpn", "files", "admin", "intranet", "mail", "backup", "staging", "dev", "portal", "git", "ci", "cdn", "status", "ops"]
+edns0_buffer_size_bytes = 0
+resolver_query_timeout_ms = 0
+response_hold_seconds = 0.0
+attack_qps = 0
+attack_duration_s = 0
+num_domain_labels = 0
+
+[tooling]
+walk_tool = "ldns-zwalk"
+attack_script = "ldns-zwalk"
+attack_library = "ldnsutils"
+packet_capture = "not_configured_in_source"

@@ -1,0 +1,55 @@
+[simulation]
+name = "NSEC3 Encloser Exhaustion Lab"
+cve = "CVE-2023-50868"
+lab_dir = "nsec3-lab"
+compose_file = "nsec3-lab/docker-compose.yml"
+
+[environment]
+docker_network_name = "nsec3lab"
+docker_network_subnet = "172.20.0.0/24"
+docker_bridge_driver = "bridge"
+
+[[containers]]
+name = "malicious-ns"
+role = "authoritative_ns"
+image_base = "debian:bookworm-slim"
+image_custom = "local build from nsec3-lab/malicious-ns"
+software = "nsd + ldnsutils + dnsutils + openssl"
+ip_address = "172.20.0.4"
+
+[[containers]]
+name = "victim-resolver"
+role = "resolver"
+image_base = "debian:bookworm-slim"
+image_custom = "local build from nsec3-lab/victim-resolver"
+software = "unbound 1.17.1 + dnsutils + procps"
+ip_address = "172.20.0.3"
+
+[[containers]]
+name = "attacker"
+role = "attacker"
+image_base = "kalilinux/kali-rolling:latest"
+image_custom = "local build from nsec3-lab/attacker"
+software = "python3 + dnspython + dnsutils + procps + htop"
+ip_address = "172.20.0.2"
+
+[protocol]
+dnssec_algorithm = "RSASHA1"
+nsec_type = "NSEC3"
+nsec3_iterations = 150
+nsec3_salt_length_bytes = 16
+nsec3_salt_generation = "openssl rand -hex 16"
+zone_name = "attack.er"
+zone_labels = ["ns1"]
+edns0_buffer_size_bytes = 0
+resolver_query_timeout_ms = 0
+response_hold_seconds = 0.0
+attack_qps = 500
+attack_duration_s = 60
+num_domain_labels = 113
+
+[tooling]
+walk_tool = "not_applicable"
+attack_script = "attack.py"
+attack_library = "dnspython"
+packet_capture = "not_configured_in_source"
