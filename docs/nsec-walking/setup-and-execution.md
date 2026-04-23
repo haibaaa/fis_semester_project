@@ -1,38 +1,39 @@
-# Setup and Execution: NSEC Zone Walking
+# NSEC Zone Walking: Setup and Execution
 
-## Environment Logic
-This simulation utilizes **Docker** for orchestration, chosen specifically for its ability to provide **OS-level virtualization** and **kernel-level resource isolation**. Unlike traditional Virtual Machines (VMs), which introduce hypervisor jitter and significant memory overhead, Docker ensures that the observed DNSSEC validation behaviors and network timings are a result of the protocol implementation itself, not the virtualization layer. This provides a "pure" environment for measuring information leakage.
+## Environmental Methodology
 
-## Tooling Choice
-- **NSD (Name Server Daemon):** Used as the authoritative nameserver (`malicious-ns`). NSD is chosen for its focus on high-performance, RFC-compliant authoritative service, providing a stable baseline for DNSSEC signing.
-- **ldns-utils / drill:** The attacker container uses `ldns-zwalk` (a utility from the `ldns` library). `ldns` is preferred over standard `dig` because it provides specific programmatic interfaces for traversing the NSEC linked-list structure, which is the core of the walk.
+The NSEC Zone Walking empirical evaluation utilises an isolated, two-container Docker architecture. The deliberate use of Docker over traditional virtual machines ensures absolute file system determinism and reproducible routing configurations. The environment comprises:
 
-## Setup and Execution Commands
+- **Target Authoritative Server**: Running NSD, configured to serve a statically signed NSEC zone.
+- **Attacker Client**: Running a Debian-based container equipped with the `ldnsutils` suite, specifically `ldns-zwalk`.
 
-### 1. Build the Lab
-Navigate to the `zone-walk` directory and build the images:
+## Component Architecture and Tooling Rationale
+
+1. **Authoritative Server (NSD)**: NSD is chosen for its strict adherence to RFC specifications and its lack of dynamic DNS (DDNS) complexity. This guarantees that the zone boundaries and NSEC chains remain entirely static during the enumeration, providing a scientifically stable target for the zone-walking algorithms.
+2. **Attacker Tooling (`ldns-zwalk`)**: We utilise `ldns-zwalk` instead of manual `dig` scripting because it perfectly operationalises the theoretical Linked-List traversal described in the literature. It natively handles NSEC record boundary detection and recursive chasing without requiring manual packet parsing.
+3. **Configuration**: The zone (`attack.er`) is signed with standard NSEC records (not NSEC3) to explicitly demonstrate the privacy leakage inherent in the original RFC 4033 design.
+
+## Execution Procedure
+
+### 1. Lab Initialisation and Zone Signing
+The environment must be instantiated and the zone cryptographically signed prior to the attack:
 ```bash
-cd fis_semester_project/zone-walk
-docker compose build
+cd zone-walk
+docker compose up -d malicious-ns
+docker compose exec malicious-ns /etc/nsd/sign_zone.sh
+docker compose up -d attacker
 ```
 
-### 2. Start the Environment
-Deploy the authoritative nameserver and the attacker utility:
+### 2. Attack Execution (Zone Walking)
+The attacker container executes the zone-walking protocol against the authoritative nameserver:
 ```bash
-docker compose up -d
+docker compose exec attacker ldns-zwalk attack.er @172.20.0.2
 ```
 
-### 3. Verify Signing
-Check the logs to ensure the zone `attack.er` was signed with NSEC:
-```bash
-docker compose logs malicious-ns
-```
+### 3. Metric Collection
+The evaluation framework polls the output of `ldns-zwalk` and the system clock to measure enumeration completeness, walk latency, and discovery rate (records per second).
 
-### 4. Execute the Zone Walk
-Run the automated walking tool from the attacker container:
+### 4. Teardown
 ```bash
-docker compose exec attacker ldns-zwalk @malicious-ns attack.er
+docker compose down -v
 ```
-
-**Expected Output:**
-The tool will enumerate internal records such as `admin.attack.er.`, `api.attack.er.`, and `vpn.attack.er.`, demonstrating the accidental transparency of the NSEC chain.

@@ -1,44 +1,44 @@
-# Setup and Execution: NSEC3-Encloser (CVE-2023-50868)
+# NSEC3-Encloser: Setup and Execution
 
-## Environment Logic
-The simulation leverages **Docker** to ensure **pure resource metrics**. By containerizing the victim resolver and authoritative nameserver, we eliminate the hypervisor jitter and CPU scheduling noise associated with traditional VMs. This is critical for measuring the CPU exhaustion effect of the NSEC3-encloser attack, as even minor external interference could skew the instruction count results.
+## Environmental Methodology
 
-## Tooling Choice
-- **Unbound 1.17.1:** Selected as the target resolver due to its **modular architecture**. Unlike monolithic resolvers, Unbound's design allows for the isolation of the `validator` component, making it easier to observe how NSEC3 proof verification directly impacts CPU load.
-- **Python / dnspython:** The attacker script (`attack.py`) is written in Python using the `dnspython` library. This combination was chosen for its high-level abstraction of DNS queries, allowing for rapid, asynchronous delivery of the 500+ QPS required to saturate the resolver's CPU.
+The NSEC3-Encloser (CVE-2023-50868) evaluation is conducted within a controlled Docker network topology. This ensures precise, isolated measurement of CPU utilisation metrics without host-level scheduling interference. The environment is segregated into three distinct containers on an internal `bridge` network:
 
-## Setup and Execution Commands
+- **Victim Resolver (Unbound)**: The recursive resolver targeted by the CPU exhaustion attack.
+- **Attacker**: The container executing the adversarial queries.
+- **Malicious Nameserver (NSD)**: A custom-configured authoritative nameserver designed to serve maliciously crafted NSEC3 responses.
 
-### 1. Build the Lab
-Navigate to the `nsec3-lab` directory:
+## Component Architecture and Tooling Rationale
+
+1. **Resolver (Unbound 1.17.1)**: Unbound version 1.17.1 is intentionally selected to establish the vulnerable methodological baseline. Its cryptographic validation pipeline (specifically the NSEC3 hash computation module) is isolated within the container to accurately measure the CPU exhaustion vector described in CVE-2023-50868.
+2. **Authoritative Nameserver (NSD)**: NSD is utilised because it affords precise, static configuration of DNSSEC zones. It allows us to sign a zone with an artificially inflated NSEC3 iteration count (150 iterations) to maximise the asymmetric computation cost on the resolver.
+3. **Attack Script (Python)**: The attack is orchestrated via Python to ensure high-concurrency, asynchronous query generation, which is required to saturate the resolver's CPU.
+
+## Execution Procedure
+
+### 1. Lab Initialisation and Zone Signing
+The lab must be initialized and the malicious zone must be signed with the inflated NSEC3 parameters before the attack begins:
 ```bash
-cd fis_semester_project/nsec3-lab
-docker compose build
-```
-
-### 2. Start the Malicious Nameserver
-Launch the nameserver first to allow it to initialize:
-```bash
+cd nsec3-lab
 docker compose up -d malicious-ns
-```
-
-### 3. Sign the Zone with Attack Parameters
-Execute the signing script inside the nameserver container. This generates the 150-iteration SHA-1 NSEC3 chain:
-```bash
 docker compose exec malicious-ns /etc/nsd/sign_zone.sh
-```
-
-### 4. Start the Victim Resolver and Attacker
-Deploy the remaining services:
-```bash
 docker compose up -d victim-resolver attacker
 ```
 
-### 5. Execute the Encloser Attack
-Run the asynchronous attack script. The `--rate 500` flag ensures the resolver is flooded with complex non-existence proofs:
+### 2. Traffic and Resource Monitoring
+Before launching the attack, CPU polling is initiated against the victim resolver to establish a baseline:
 ```bash
-docker compose exec attacker python3 /usr/local/bin/attack.py --rate 500 --duration 60
+docker stats --no-stream --format "{{.CPUPerc}}" victim-resolver
 ```
 
-**Expected Result:**
-The `victim-resolver` container will show a significant spike in CPU utilization (approaching 100% of a single core) as it verifies the computationally expensive NSEC3 closest-encloser proofs.
+### 3. Attack Execution
+The Python attack script is executed to flood the resolver with queries for non-existent domains under the malicious zone:
+```bash
+docker compose exec attacker python3 /attack/attack.py --rate 500 --duration 60
+```
+
+### 4. Teardown and Post-Processing
+After the metric collection (e.g., CPU spikes, legitimate query loss) concludes:
+```bash
+docker compose down -v
+```

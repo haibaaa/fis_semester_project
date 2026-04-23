@@ -1,14 +1,22 @@
-# Theoretical Analysis: NSEC Zone Walking
+# NSEC Zone Walking: Theoretical Analysis
 
 ## Source Linkage
-This analysis is based on the findings documented in `/papers/zone_walking.md`, which identifies the NSEC record as an "accidental treasure map" for subdomains. The paper highlights that while DNSSEC ensures integrity, the mechanism for authenticated denial of existence facilitates full zone enumeration.
 
-## Protocol Analysis: The "Linked List" Property
-The simulation manipulates the **NSEC (Next Secure)** record as defined in **RFC 4033** and **RFC 4035**. The fundamental design of NSEC is to provide a cryptographically signed proof that a requested domain name does not exist.
+The theoretical foundation for the NSEC Zone Walking vulnerability is derived directly from `/papers/zone_walking.md`. The document outlines how the initial cryptographic design of DNSSEC inadvertently created a severe information leakage surface.
 
-To avoid the computational cost of "online signing" (signing responses on-the-fly), DNSSEC zones are pre-signed. NSEC records create a canonical, sorted chain of all existing resource records. 
-- As noted in `/papers/zone_walking.md`, if a zone contains `mail.example.com` and `vpn.example.com`, any query for a name alphabetically between them (e.g., `test.example.com`) will return an NSEC record explicitly stating that `mail` is the current record and `vpn` is the **next** valid record in the zone.
-- This "linked list" structure allows an attacker to discover the entire contents of a zone by iteratively querying for names that fall into the "gaps" between identified records.
+## Protocol Analysis
 
-## Privacy vs. Integrity Trade-off
-The introduction of NSEC represents a historical compromise in DNS design. Integrity (ensuring a "No Such Domain" response hasn't been spoofed) was prioritized over Privacy (hiding the zone's internal structure). As `/papers/zone_walking.md` concludes, this leakage led directly to the adoption of **NSEC3 (RFC 5155)**, which replaced plaintext names with hashes, unknowingly setting the stage for subsequent availability vulnerabilities like the Encloser attack.
+The vulnerability is rooted in the "Denial of Existence" mechanism defined in RFC 4033:
+
+1. **The NSEC Record**: When a recursive resolver queries an authoritative nameserver for a non-existent domain (NXDOMAIN), DNSSEC requires the nameserver to provide cryptographic proof that the domain truly does not exist. 
+2. **Lexicographical Ordering**: To accomplish this without signing records dynamically on-the-fly (which is computationally prohibitive), administrators pre-sign the zone. The zone's subdomains are sorted alphabetically (lexicographically), and NSEC records are created that point from one existing domain to the *next* existing domain.
+3. **The Linked List**: If a zone contains `alpha.com` and `gamma.com`, the NSEC record for `alpha.com` points to `gamma.com`. When queried for `beta.com`, the nameserver returns the `alpha.com -> gamma.com` NSEC record, proving that nothing exists between them.
+
+## Mechanism of Action
+
+The Zone Walking attack weaponises this transparent Linked List:
+
+1. The attacker queries the root of the zone (e.g., `attack.er`) and requests its NSEC record.
+2. The nameserver returns the NSEC record pointing to the first lexicographical subdomain (e.g., `admin.attack.er`).
+3. The attacker then explicitly queries for the non-existent subdomain just prior to `admin.attack.er`, or simply queries `admin.attack.er` for its NSEC record, which points to the next subdomain (e.g., `api.attack.er`).
+4. By continuously querying for the newly discovered domains, the attacker traverses the entire NSEC chain sequentially, yielding a 100% complete map of the zone without requiring a privileged AXFR (Zone Transfer) request.
