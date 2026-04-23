@@ -1,5 +1,5 @@
-#!/bin/bash
-# sign_zone.sh — Generates DNSSEC keys and signs the
+﻿#!/bin/bash
+# sign_zone.sh â€” Generates DNSSEC keys and signs the
 # attack zone with maximum-impact NSEC3 parameters.
 
 set -e
@@ -88,7 +88,7 @@ grep "NSEC3 " "${SIGNED}" | head -1
 
 echo ""
 echo "======================================================="
-echo "[*] DS record — paste this into unbound.conf as:"
+echo "[*] DS record â€” paste this into unbound.conf as:"
 echo "    trust-anchor: \"<output below>\""
 echo "======================================================="
 ldns-key2ds -n -2 "${KSK_FILE}.key"

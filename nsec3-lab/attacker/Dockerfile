@@ -1,4 +1,4 @@
-FROM kalilinux/kali-rolling:latest
+FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y \
     dnsutils \
@@ -14,5 +14,7 @@ RUN apt-get update && apt-get install -y \
 RUN pip3 install dnspython --break-system-packages
 
 WORKDIR /attack
+
+COPY attack.py /attack/attack.py
 
 CMD ["/bin/bash"]

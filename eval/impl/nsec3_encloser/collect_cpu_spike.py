@@ -70,7 +70,28 @@ def collect_docker_stats(container_name, duration_s, description=""):
                     
                     # Extract CPU percentage
                     cpu_percent = float(data.get("CPUPerc", "0%").rstrip('%'))
-                    memory_mb = int(data.get("MemUsage", "0B").split()[0][:-1]) if "MemUsage" in data else 0
+                    # Parse memory: handles kB, MiB, GiB, MB, GB units from docker stats
+                    def parse_mem_mb(mem_str):
+                        try:
+                            mem_str = mem_str.split()[0].strip()
+                            if mem_str.endswith('GiB'):
+                                return float(mem_str[:-3]) * 1024
+                            elif mem_str.endswith('MiB'):
+                                return float(mem_str[:-3])
+                            elif mem_str.endswith('kB'):
+                                return float(mem_str[:-2]) / 1024
+                            elif mem_str.endswith('GB'):
+                                return float(mem_str[:-2]) * 1024
+                            elif mem_str.endswith('MB'):
+                                return float(mem_str[:-2])
+                            elif mem_str.endswith('B'):
+                                return float(mem_str[:-1]) / (1024*1024)
+                            else:
+                                return float(mem_str) / (1024*1024)
+                        except Exception:
+                            return 0.0
+                    raw_mem = data.get("MemUsage", "0B")
+                    memory_mb = parse_mem_mb(raw_mem)
                     
                     stat_record = {
                         "elapsed_seconds": round(elapsed, 2),
@@ -99,11 +120,11 @@ def run_attack():
     print(f"[cpu_spike] Launching attack ({ATTACK_RATE_QPS} QPS for {ATTACK_DURATION_S}s)...")
     
     try:
-        # Get the attack script path from the container
+        # attack.py lives in /attack/ (the WORKDIR set in the attacker Dockerfile)
         cmd = [
             "docker", "compose", "-f", str(LAB_DIR / "docker-compose.yml"),
             "exec", "-T", ATTACKER_CONTAINER,
-            "python3", "/usr/local/bin/attack.py",
+            "python3", "/attack/attack.py",
             "--rate", str(ATTACK_RATE_QPS),
             "--duration", str(ATTACK_DURATION_S)
         ]
