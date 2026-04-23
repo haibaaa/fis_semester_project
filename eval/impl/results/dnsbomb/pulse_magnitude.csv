@@ -1,0 +1,2 @@
+timestamp_utc,attack_run_id,pulse_start_s,pulse_end_s,pulse_duration_ms,peak_bandwidth_mbps,peak_bandwidth_gbps,peak_bin_size_ms,mean_bandwidth_during_pulse_mbps,baseline_bandwidth_mbps
+2026-04-23T20:51:26.878042+00:00,1776977540,1776977498.72,1776977498.73,10,36.34,0.0363,10,36.34,1.21
