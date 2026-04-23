@@ -1,0 +1,2 @@
+timestamp_utc,attack_run_id,pulse_start_time_iso,pulse_end_time_iso,pulse_duration_ms,pulse_start_offset_from_attack_start_s,threshold_bandwidth_mbps,peak_bandwidth_during_pulse_mbps
+2026-04-23T20:53:31.980443+00:00,1776977655,2026-04-23T20:53:31.980443+00:00,2026-04-23T20:53:31.980443+00:00,1,10.0,121.71,278.58
