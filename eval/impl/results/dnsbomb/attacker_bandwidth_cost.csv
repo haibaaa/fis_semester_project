@@ -1,0 +1,2 @@
+timestamp_utc,attack_run_id,total_bytes_captured,attack_duration_seconds,avg_bandwidth_kbps,bandwidth_time_series_json
+2026-04-23T20:47:39.389343+00:00,1776977293,44000,31.97,11.01,{}
