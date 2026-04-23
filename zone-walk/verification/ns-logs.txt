@@ -1,0 +1,18 @@
+malicious-ns  | Verifying the zone using the following algorithms:
+malicious-ns  | - RSASHA256
+malicious-ns  | Zone fully signed:
+malicious-ns  | Algorithm: RSASHA256: KSKs: 1 active, 0 stand-by, 0 revoked
+malicious-ns  |                       ZSKs: 1 active, 0 stand-by, 0 revoked
+malicious-ns  | /etc/nsd/zones/attack.er.signed
+malicious-ns  | Loading zone 'attack.er' from file '/etc/nsd/zones/attack.er.signed'
+malicious-ns  | 
+malicious-ns  | Verifying the zone using the following algorithms:
+malicious-ns  | - RSASHA256
+malicious-ns  | Zone fully signed:
+malicious-ns  | Algorithm: RSASHA256: KSKs: 1 active, 0 stand-by, 0 revoked
+malicious-ns  |                       ZSKs: 1 active, 0 stand-by, 0 revoked
+malicious-ns  | DNSSEC signing completed for attack.er
+malicious-ns  | [2026-04-21 20:09:16.185] nsd[1]: notice: nsd starting (NSD 4.6.1)
+malicious-ns  | [2026-04-21 20:09:16.329] nsd[83]: info: zone attack.er read with success
+malicious-ns  | [2026-04-21 20:09:16.330] nsd[83]: info: zone attack.er written to db
+malicious-ns  | [2026-04-21 20:09:16.330] nsd[83]: notice: nsd started (NSD 4.6.1), pid 1

@@ -1,0 +1,31 @@
+$ORIGIN attack.er.
+$TTL 300
+
+@   IN SOA  ns1.attack.er. hostmaster.attack.er. (
+        2026042101
+        300
+        300
+        1209600
+        300
+)
+    IN NS   ns1.attack.er.
+    IN MX 10 mail.attack.er.
+
+ns1         IN A     172.28.0.53
+www         IN A     172.28.0.80
+api         IN A     172.28.0.81
+db          IN A     172.28.0.82
+vpn         IN A     172.28.0.83
+files       IN A     172.28.0.84
+admin       IN A     172.28.0.85
+intranet    IN A     172.28.0.86
+mail        IN A     172.28.0.87
+backup      IN A     172.28.0.88
+staging     IN A     172.28.0.89
+dev         IN A     172.28.0.90
+portal      IN A     172.28.0.91
+git         IN A     172.28.0.92
+ci          IN A     172.28.0.93
+cdn         IN A     172.28.0.94
+status      IN A     172.28.0.95
+ops         IN A     172.28.0.96

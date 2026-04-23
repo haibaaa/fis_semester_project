@@ -1,0 +1,51 @@
+networks:
+  nsec3lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+services:
+
+  # ── Malicious Authoritative Nameserver ──────────────────
+  malicious-ns:
+    build: ./malicious-ns
+    container_name: malicious-ns
+    hostname: malicious-ns
+    networks:
+      nsec3lab:
+        ipv4_address: 172.20.0.4
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - nsd_etc:/etc/nsd
+    restart: unless-stopped
+
+  # ── Vulnerable Resolver ─────────────────────────────────
+  victim-resolver:
+    build: ./victim-resolver
+    container_name: victim-resolver
+    hostname: victim-resolver
+    networks:
+      nsec3lab:
+        ipv4_address: 172.20.0.3
+    depends_on:
+      - malicious-ns
+    restart: unless-stopped
+
+  # ── Attacker ────────────────────────────────────────────
+  attacker:
+    build: ./attacker
+    container_name: attacker
+    hostname: attacker
+    networks:
+      nsec3lab:
+        ipv4_address: 172.20.0.2
+    depends_on:
+      - victim-resolver
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+volumes:
+  nsd_etc:

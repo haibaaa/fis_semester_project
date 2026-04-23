@@ -1,0 +1,21 @@
+attack.er.	attack.er. NS SOA MX RRSIG NSEC DNSKEY 
+admin.attack.er. A RRSIG NSEC 
+api.attack.er. A RRSIG NSEC 
+backup.attack.er. A RRSIG NSEC 
+cdn.attack.er. A RRSIG NSEC 
+ci.attack.er. A RRSIG NSEC 
+db.attack.er. A RRSIG NSEC 
+dev.attack.er. A RRSIG NSEC 
+files.attack.er. A RRSIG NSEC 
+git.attack.er. A RRSIG NSEC 
+intranet.attack.er. A RRSIG NSEC 
+mail.attack.er. A RRSIG NSEC 
+ns1.attack.er. A RRSIG NSEC 
+ops.attack.er. A RRSIG NSEC 
+portal.attack.er. A RRSIG NSEC 
+staging.attack.er. A RRSIG NSEC 
+status.attack.er. A RRSIG NSEC 
+vpn.attack.er. A RRSIG NSEC 
+www.attack.er. A RRSIG NSEC 
+
+

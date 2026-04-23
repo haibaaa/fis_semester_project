@@ -1,0 +1,3 @@
+REPOSITORY                                  TAG       IMAGE ID       SIZE
+dnssec-nsec-zone-walking-lab-attacker       latest    5c46d81281e1   192MB
+dnssec-nsec-zone-walking-lab-malicious-ns   latest    25a8ada468f3   195MB
