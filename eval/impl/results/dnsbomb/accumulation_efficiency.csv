@@ -1,0 +1,2 @@
+timestamp_utc,attack_run_id,inbound_queries_counted,outbound_queries_counted,accumulation_ratio_pce,aggregation_window_s,attack_phase
+2026-04-23T20:49:31.417753+00:00,1776977416,500,1,500.0,32.64,full_attack
