@@ -224,6 +224,7 @@ server:
     do-ip6: no
     do-udp: yes
     do-tcp: yes
+    do-not-query-localhost: no
 
     # ── Access control ───────────────────────────────
     # Allow the lab subnet only — never open to internet
@@ -323,6 +324,28 @@ ZONE = b"bomb.lab."
 # ──────────────────────────────────────────────────────────────────
 
 
+def get_question_section(data: bytes) -> bytes:
+    """
+    Parses the DNS query to extract ONLY the question section.
+    """
+    if len(data) < 12:
+        return b""
+    
+    ptr = 12
+    # Skip QNAME
+    while ptr < len(data):
+        label_len = data[ptr]
+        if label_len == 0:
+            ptr += 1
+            break
+        if (label_len & 0xC0) == 0xC0: # Pointer
+            ptr += 2
+            break
+        ptr += label_len + 1
+    
+    # QTYPE (2 bytes) + QCLASS (2 bytes)
+    return data[12:ptr+4]
+
 def build_large_dns_response(query_data: bytes) -> bytes:
     """
     Constructs a crafted DNS response that fills the EDNS0 buffer.
@@ -341,34 +364,34 @@ def build_large_dns_response(query_data: bytes) -> bytes:
     # Echo question count, set answer count
     qdcount = struct.pack("!H", 1)
 
+    question = get_question_section(query_data)
+    if not question:
+        return b""
+
     # We'll add as many A records as needed to fill the buffer
     # Each A record is approximately 16 bytes with compression
-    num_answers = (TARGET_RESPONSE_BYTES - 60) // 16
-    ancount = struct.pack("!H", min(num_answers, 250))
+    num_answers = (TARGET_RESPONSE_BYTES - 12 - len(question) - 11) // 16
+    ancount = struct.pack("!H", min(num_answers, 200))
     nscount = struct.pack("!H", 0)
-    arcount = struct.pack("!H", 0)
+    arcount = struct.pack("!H", 1) # 1 OPT record
 
     header = txid + flags + qdcount + ancount + nscount + arcount
 
-    # Mirror the question section from the query
-    question_section = query_data[12:]
-
     # Build answer section: repeated A records with padding IPs
     answer_section = b""
-    for i in range(min(num_answers, 250)):
-        # Name pointer back to question (compression)
+    for i in range(min(num_answers, 200)):
+        # Name pointer back to question at offset 12
         name_ptr = b"\xc0\x0c"
         # Type A, Class IN, TTL 60, RDLENGTH 4
         rr_meta = struct.pack("!HHIH", 1, 1, 60, 4)
-        # IP address: 10.bomb.lab.i (fake, internal padding)
+        # IP address: 10.30.0.i (fake, internal padding)
         ip = struct.pack("!BBBB", 10, 30, 0, i % 256)
         answer_section += name_ptr + rr_meta + ip
 
-    response = header + question_section + answer_section
+    # Add OPT RR for EDNS0
+    opt_rr = b"\x00" + struct.pack("!HHIH", 41, 4096, 0, 0)
 
-    # Trim or pad to get close to TARGET_RESPONSE_BYTES
-    if len(response) > TARGET_RESPONSE_BYTES:
-        response = response[:TARGET_RESPONSE_BYTES]
+    response = header + question + answer_section + opt_rr
 
     return response
 
