@@ -1,0 +1,7 @@
+.eval-venv/
+.vscode/
+.codex/
+AGENT_HANDOFF_ANTIGRAVITY.md
+AGENT_HANDOFF_COPILOT.md
+AGENTS.md
+COPILOT.md

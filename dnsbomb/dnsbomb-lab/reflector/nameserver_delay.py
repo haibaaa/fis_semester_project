@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 nameserver_delay.py
 Simulates an attacker-controlled authoritative nameserver.
@@ -17,7 +17,7 @@ logging.basicConfig(
     datefmt="%H:%M:%S"
 )
 
-# ── Configuration ──────────────────────────────────────────────────
+# â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 LISTEN_ADDR   = "127.0.0.1"
 LISTEN_PORT   = 5353
 HOLD_SECONDS  = 5.0
@@ -85,7 +85,7 @@ def build_large_dns_response(query_data: bytes) -> bytes:
     return response
 
 def handle_query(sock: socket.socket, data: bytes, addr: tuple) -> None:
-    logging.info(f"[ACCUMULATE] Query from {addr} — holding for {HOLD_SECONDS}s")
+    logging.info(f"[ACCUMULATE] Query from {addr} â€” holding for {HOLD_SECONDS}s")
     time.sleep(HOLD_SECONDS)
     response = build_large_dns_response(data)
     if response:

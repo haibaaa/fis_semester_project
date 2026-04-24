@@ -1,5 +1,5 @@
-#!/bin/sh
-# monitor.sh — runs inside the target/victim container
+﻿#!/bin/sh
+# monitor.sh â€” runs inside the target/victim container
 # Continuously captures traffic on UDP port 53 and reports
 # per-second byte counts to visualise the pulsing burst.
 
