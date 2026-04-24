@@ -2,3 +2,5 @@ timestamp_utc,total_labels_recovered,sensitive_labels_found,internal_labels_foun
 2026-04-23T19:27:35.713363+00:00,18,6,5,6,6,0.333,"admin.attack.er,api.attack.er,db.attack.er,intranet.attack.er,ops.attack.er,vpn.attack.er","admin,api,db,intranet,ops,vpn",success
 2026-04-23T21:17:33.126566+00:00,18,6,5,6,6,0.333,"admin.attack.er,api.attack.er,db.attack.er,intranet.attack.er,ops.attack.er,vpn.attack.er","admin,api,db,intranet,ops,vpn",success
 2026-04-23T21:22:18.585232+00:00,18,6,5,6,6,0.333,"admin.attack.er,api.attack.er,db.attack.er,intranet.attack.er,ops.attack.er,vpn.attack.er","admin,api,db,intranet,ops,vpn",success
+2026-04-24T03:33:51.885301+00:00,18,6,5,6,6,0.333,"admin.attack.er,api.attack.er,db.attack.er,intranet.attack.er,ops.attack.er,vpn.attack.er","admin,api,db,intranet,ops,vpn",success
+2026-04-24T03:57:37.267984+00:00,18,6,5,6,6,0.333,"admin.attack.er,api.attack.er,db.attack.er,intranet.attack.er,ops.attack.er,vpn.attack.er","admin,api,db,intranet,ops,vpn",success

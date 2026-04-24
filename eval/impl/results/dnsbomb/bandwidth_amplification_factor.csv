@@ -1,2 +1,4 @@
 timestamp_utc,attack_run_id,attacker_total_bytes,target_total_bytes,attack_duration_s,attacker_avg_bandwidth_kbps,target_peak_bandwidth_mbps,baf_measured,baf_theoretical,pulse_duration_ms,pulse_start_offset_s
 2026-04-23T20:58:58.263205+00:00,1776977978,44000,404238,32.67,10.78,39.97,3709.4,10200,10,32.67
+2026-04-24T03:42:31.948387+00:00,1777002176,44000,731262,17.46,20.16,69.04,3425.1,10200,10,17.46
+2026-04-24T04:06:23.839564+00:00,1777003610,44000,731262,19.11,18.42,60.56,3288.1,10200,10,19.11
